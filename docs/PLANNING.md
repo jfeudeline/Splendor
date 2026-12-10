@@ -40,14 +40,19 @@ Reste en phase 1 :
 
 - [ ] `Player`
 - [ ] `Bank`, `Market`, `Decks`
+- [ ] `State` (structure agrégée, créée dès la phase 1)
 - [ ] Setup 2–4 joueurs
 - [ ] Tests de setup et de déterminisme
+
+## Décisions de travail
+
+- **`State` est introduit en phase 1**, pas en phase 2 : structure agrégée minimale (joueurs, banque, marché, decks, nobles), complétée en phase 2 par les champs que les règles exigent. Motif : mesurer le budget d'ADR 0012 (≤ 512 octets, `Copy`) au fur et à mesure des ajouts, plutôt que de le découvrir à la fin. Décision du 2026-12-10 ; pas d'ADR tant que la structure n'impose pas de contrainte forte.
 
 ## Planning prévisionnel
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
 |---|---|---:|---|---:|
-| Fin phase 1 | Config, Player, Bank, Market, Decks, setup, tests | 3–5 | en cours | 4 séances (11 h 35) |
+| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | en cours | 4 séances (11 h 35) |
 | Phase 2 | `Game`/`Decision`, actions légales, `apply`, défausse, nobles, fin de partie, vues | 10–15 | à faire | 0 |
 | Phase 3 | CLI jouable : rendu, saisie, hot-seat, agent aléatoire | 5–7 | à faire | 0 |
 | Phase 4 | Invariants, simulateur, benchmarks | 3–4 | à faire | 0 |
@@ -71,7 +76,8 @@ Reste en phase 1 :
 | 2 | `PlayerId` + `PlayerSet` | identifiant borné, masque `u16`, itération non destructive | 1–2 | fait |
 | 3 | `Player` | jetons, bonus, points, cartes achetées/réservées (`ArrayVec`) | 1–2 | à faire |
 | 4 | `Bank`, `Market`, `Decks` | compteurs, marché 4×3, decks 40/30/20 | 1–2 | à faire |
-| 5 | Setup + tests | mélange déterministe, distribution, nobles, conservation | 2–3 | à faire |
+| 5 | `State` | agrégat minimal, `Copy`, budget `size_of` mesuré | 0–1 | à faire |
+| 6 | Setup + tests | mélange déterministe, distribution, nobles, conservation | 2–3 | à faire |
 
 ## Journal des séances
 
