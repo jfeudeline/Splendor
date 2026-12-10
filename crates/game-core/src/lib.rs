@@ -2,4 +2,5 @@
 #![deny(clippy::disallowed_types)]
 
 pub mod player_id;
+pub mod player_set;
 pub mod rng;

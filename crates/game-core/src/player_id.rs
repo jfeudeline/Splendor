@@ -32,6 +32,11 @@ impl TryFrom<u8> for PlayerId {
 }
 
 impl PlayerId {
+    pub(crate) fn from_index(index: usize) -> PlayerId {
+        debug_assert!(index < MAX_PLAYERS as usize);
+        PlayerId(index as u8)
+    }
+
     pub fn index(self) -> usize {
         self.0 as usize
     }
