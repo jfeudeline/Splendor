@@ -1,17 +1,39 @@
 # Splendor rules notes
 
-Clarifications and deliberate deviations from the official rules, as implemented by the
-engine. The official rulebook remains the reference for everything not listed here.
+Rule facts verified against the official rulebook, plus clarifications and deliberate
+deviations, as implemented by the engine. The official rulebook remains the reference
+for everything not listed here.
 
 Each entry is marked **Decided** or **Open**. Open entries are settled during phase 2
 (rules), at the latest before the engine accepts the corresponding action.
 
+## Initial setup (verified)
+
+Verified 2026-12-12 against the official French rules leaflet (Space Cowboys, 10th
+anniversary edition, 2024), sections « Matériel », « Mise en place » and « Pour une
+partie à X joueurs ».
+
+Bank (the reserve) at game start:
+
+| Players | Tokens per color | Gold | Total |
+|---|---:|---:|---:|
+| 4 | 7 | 5 | 40 |
+| 3 | 5 | 5 | 30 |
+| 2 | 4 | 5 | 25 |
+
+Gold is never removed (« à l'exception des jetons Or »). These totals are the expected
+values of the `Bank` tests (ADR 0013 exit criterion).
+
+Noble tiles revealed at setup: 5 (4 players), 4 (3 players), 3 (2 players); the unused
+tiles go back in the box.
+
 ## Taking tokens
 
-- **Open — taking fewer than 3 different gems.** When fewer than 3 colors are available
-  in the bank, may a player take 1 or 2 different gems? The rulebook does not say;
-  implementations differ. Proposal: allowed only when fewer than 3 colors are available
-  (never as a free choice). To check against the official FAQ.
+- **Decided — taking fewer than 3 different gems.** When fewer than 3 colors are
+  available in the bank, a player may take 2 or 1 gem. Official rulebook: « S'il ne
+  reste pas assez de jetons dans la réserve pour en prendre 3 de couleurs différentes,
+  vous pouvez en prendre 2 ou 1 seul. » Never a free choice while 3 colors are
+  available. Verified 2026-12-12 against the official leaflet (see Initial setup).
 - **Decided — taking 2 identical gems** requires at least 4 tokens of that color in the
   bank before taking (official rule).
 - **Decided — discarding above 10 tokens** happens after the main action, as a separate

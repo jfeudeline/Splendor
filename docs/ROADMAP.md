@@ -151,8 +151,9 @@ expect several months between the MVP and online play.
 These will be settled (and recorded as ADRs or in [rules/splendor.md](rules/splendor.md))
 when the corresponding phase starts.
 
-- **Rules clarifications**: taking fewer than 3 gems, all players passing in a row —
-  see [rules/splendor.md](rules/splendor.md). Payment is automatic (deliberate deviation,
+- **Rules clarifications**: all players passing in a row remains open — see
+  [rules/splendor.md](rules/splendor.md). Taking fewer than 3 gems is settled by the
+  official rulebook (documented there). Payment is automatic (deliberate deviation,
   documented there).
 - **Card data**: the 90 cards and 10 nobles must be checked against the official list;
   a test will verify totals per level.
