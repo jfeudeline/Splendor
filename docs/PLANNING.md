@@ -1,7 +1,7 @@
 # Planning d'avancement
 
-Dernière mise à jour : 2026-12-10  
-Dernier commit connu : `befb3c7 Add PlayerSet bitmask`
+Dernière mise à jour : 2026-12-12  
+Dernier commit connu : `3f553fa Add Player with fixed-capacity reservations`
 
 ## Règle de suivi
 
@@ -35,10 +35,10 @@ Déjà fait :
 - [x] `Config` (nombre de joueurs, champ public, pas d'invariant)
 - [x] `PlayerId` (`game-core`, `TryFrom<u8>`, `from_index` interne)
 - [x] `PlayerSet` (masque `u16`, `iter()` non destructif, 2 octets)
+- [x] `Player` (jetons, bonus, points, achats, réservations en tableau fixe, 20 octets)
 
 Reste en phase 1 :
 
-- [ ] `Player`
 - [ ] `Bank`, `Market`, `Decks`
 - [ ] `State` (structure agrégée, créée dès la phase 1)
 - [ ] Setup 2–4 joueurs
@@ -48,11 +48,13 @@ Reste en phase 1 :
 
 - **`State` est introduit en phase 1**, pas en phase 2 : structure agrégée minimale (joueurs, banque, marché, decks, nobles), complétée en phase 2 par les champs que les règles exigent. Motif : mesurer le budget d'ADR 0012 (≤ 512 octets, `Copy`) au fur et à mesure des ajouts, plutôt que de le découvrir à la fin. Décision du 2026-12-10 ; pas d'ADR tant que la structure n'impose pas de contrainte forte.
 
+- **Réservations en tableau fixe, pas `ArrayVec`.** `arrayvec::ArrayVec` implémente `Drop`, donc ne peut jamais être `Copy` : incompatible avec la contrainte centrale de l'ADR 0012. Le sketch « `reserved: ArrayVec<ReservedCard, 3>` » est intenable tel quel ; les réservations sont stockées en `[Option<ReservedCard>; 3]` + compteur `u8`, et les decks suivront probablement le pattern « tableau fixe + curseur » déjà prévu par l'ADR. Un amend de l'ADR 0012 reste à prévoir. Décision du 2026-12-12.
+
 ## Planning prévisionnel
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
 |---|---|---:|---|---:|
-| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | en cours | 4 séances (11 h 35) |
+| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | en cours | 5 séances (13 h 20) |
 | Phase 2 | `Game`/`Decision`, actions légales, `apply`, défausse, nobles, fin de partie, vues | 10–15 | à faire | 0 |
 | Phase 3 | CLI jouable : rendu, saisie, hot-seat, agent aléatoire | 5–7 | à faire | 0 |
 | Phase 4 | Invariants, simulateur, benchmarks | 3–4 | à faire | 0 |
@@ -74,7 +76,7 @@ Reste en phase 1 :
 |---:|---|---|---:|---|
 | 1 | `Config` + `PlayerCount` | 2–4 joueurs, validation, tests | 1 | fait |
 | 2 | `PlayerId` + `PlayerSet` | identifiant borné, masque `u16`, itération non destructive | 1–2 | fait |
-| 3 | `Player` | jetons, bonus, points, cartes achetées/réservées (`ArrayVec`) | 1–2 | à faire |
+| 3 | `Player` | jetons, bonus, points, cartes achetées/réservées (`ArrayVec`) | 1–2 | fait |
 | 4 | `Bank`, `Market`, `Decks` | compteurs, marché 4×3, decks 40/30/20 | 1–2 | à faire |
 | 5 | `State` | agrégat minimal, `Copy`, budget `size_of` mesuré | 0–1 | à faire |
 | 6 | Setup + tests | mélange déterministe, distribution, nobles, conservation | 2–3 | à faire |
@@ -93,7 +95,7 @@ Modèle de ligne :
 | 2 | 2026-11-26 | 2 h 14 | `d0b223c` | `d34f546` | `PlayerCount` + `TryFrom<u8>` + erreur typée | 19 h 24 → 21 h 38 ; `Config` reporté |
 | 3 | 2026-11-26 | 21 min | `cee4bda` | `1896c94` | `Config` (nombre de joueurs) + 3 tests | 21 h 38 → 21 h 59, reprise immédiate |
 | 4 | 2026-12-10 | 4 h | `908a8f6` | `befb3c7` | `PlayerId` + `PlayerSet` (26 tests) | 20 h → 00 h (11 déc.) ; détours : skill Zed, itérateur destructif, `PlayerId` rouvert |
-| 5 |  |  |  |  |  |  |
+| 5 | 2026-12-12 | 1 h 45 | `b27c92d` | `3f553fa` | `Player` (réservations en tableau fixe) | 23 h 20 → 01 h 05 (13 déc.) ; `ArrayVec` incompatible avec `Copy` (implémente `Drop`) ; détour `Default` sur `CardId` puis annulé |
 
 Le suivi commence le 2026-11-19. Les séances antérieures ne sont pas comptées.  
 Les estimations en séances supposent des séances standard de 1,5–2 h.  
@@ -102,6 +104,8 @@ Une séance de 5 h correspond à environ 2,5–3 séances standard.
 Calibrage après 2 séances : 7 h 14 cumulées. Le pas `PlayerCount` (type, conversion faillible, erreur typée, 6 tests) a pris 2 h 14, soit environ 1,2 séance standard pour une estimation de 1 — léger dépassement, cohérent avec l'apprentissage des traits de conversion. Séance 3 (`Config`) : 21 min — cohérent avec un type sans invariant, seulement un champ et trois tests.
 
 Séance 4 : 4 h pour `PlayerId` + `PlayerSet`, contre 1–2 séances estimées, soit ~2,3 séances standard. Le dépassement vient de deux erreurs de conception (itérateur qui consomme l'ensemble, champ de `PlayerId` rouvert pour contourner l'encapsulation) et du temps passé hors code sur le skill. Les pas qui ne réutilisent pas un patron connu coûtent environ 2× l'estimation initiale.
+
+Séance 5 : 1 h 45 pour `Player`, dans la fourchette estimée (1–2 séances standard) — premier pas qui tient dans l'estimation, parce qu'il réutilise des patrons connus (`TokenCounts`, `GemCounts`, conventions de tests du crate). L'imprévu (`ArrayVec` incompatible avec `Copy`) a été tranché en discussion avant de gaspiller du code.
 
 ## Projection après quelques séances
 
