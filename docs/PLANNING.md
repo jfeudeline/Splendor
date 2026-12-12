@@ -48,7 +48,7 @@ Reste en phase 1 :
 
 - **`State` est introduit en phase 1**, pas en phase 2 : structure agrégée minimale (joueurs, banque, marché, decks, nobles), complétée en phase 2 par les champs que les règles exigent. Motif : mesurer le budget d'ADR 0012 (≤ 512 octets, `Copy`) au fur et à mesure des ajouts, plutôt que de le découvrir à la fin. Décision du 2026-12-10 ; pas d'ADR tant que la structure n'impose pas de contrainte forte.
 
-- **Réservations en tableau fixe, pas `ArrayVec`.** `arrayvec::ArrayVec` implémente `Drop`, donc ne peut jamais être `Copy` : incompatible avec la contrainte centrale de l'ADR 0012. Le sketch « `reserved: ArrayVec<ReservedCard, 3>` » est intenable tel quel ; les réservations sont stockées en `[Option<ReservedCard>; 3]` + compteur `u8`, et les decks suivront probablement le pattern « tableau fixe + curseur » déjà prévu par l'ADR. Un amend de l'ADR 0012 reste à prévoir. Décision du 2026-12-12.
+- **Réservations en tableau fixe, pas `ArrayVec`.** `arrayvec::ArrayVec` implémente `Drop`, donc ne peut jamais être `Copy` : incompatible avec la contrainte centrale de l'ADR 0012. Le sketch « `reserved: ArrayVec<ReservedCard, 3>` » est intenable tel quel ; les réservations sont stockées en `[Option<ReservedCard>; 3]` + compteur `u8`, et les decks suivront probablement le pattern « tableau fixe + curseur » déjà prévu par l'ADR. Amend de l'ADR 0012 appliqué le même jour (tableaux fixes uniquement, `ArrayVec` rejeté).
 
 ## Planning prévisionnel
 

@@ -2,6 +2,7 @@
 
 - Status: Proposed (target confirmed by the phase 4 benchmarks)
 - Date: 2026-11-03
+- Amended: 2026-12-12 — fixed arrays only; `ArrayVec` rejected (it implements `Drop`, so it can never be `Copy`)
 
 ## Context
 
@@ -17,17 +18,18 @@ nobles, 2–4 players.
 ### State
 
 - The state is `Clone + Copy` where possible and contains no `Vec`, `String`,
-  `HashMap`, `HashSet` or `Rc`/`Arc`. Use fixed arrays, `ArrayVec` with a fixed
-  capacity, `CardId(u8)`, `NobleId(u8)` and `PlayerSet(u16)`.
+  `HashMap`, `HashSet` or `Rc`/`Arc`. Use fixed arrays only — not `ArrayVec`: it
+  implements `Drop`, so it can never be `Copy` — plus `CardId(u8)`, `NobleId(u8)`
+  and `PlayerSet(u16)`.
 - Target: **≤ 512 bytes** for a Splendor state. The toy spike measured 216 bytes. If
   the target is missed, revisit with measurements, not guesses.
 - The card and noble catalog is a `static` table; the state stores indices, never card
   structs or names.
-- Deck: fixed array plus cursor (`[CardId; 40]`, `u8 len`) or `ArrayVec`; never
-  `remove(0)`. Market: `[[Option<CardId>; 4]; 3]`. Player: `bonuses: [u8; 5]`,
-  `tokens: [u8; 6]`, `points: u8`, `cards_bought: u8`,
-  `reserved: ArrayVec<ReservedCard, 3>`. The exact fields are settled in phases 1–2;
-  these constraints are not.
+- Deck: fixed array plus cursor (`[CardId; 40]`, `u8 len`); never `remove(0)`.
+  Market: `[[Option<CardId>; 4]; 3]`. Player: `bonuses: GemCounts` (`[u8; 5]`),
+  `tokens: TokenCounts` (`[u8; 6]`, gold included), `points: u8`,
+  `cards_bought: u8`, `reserved: [Option<ReservedCard>; 3]` plus a `u8` counter.
+  The exact fields are settled in phases 1–2; these constraints are not.
 - No `HashMap`/`HashSet` in `game-core` or the game crates; enforce with
   `clippy.toml` (`disallowed-types`). Iteration order must be deterministic.
 - The RNG is not stored as a live `ChaCha8Rng`. Store `seed` and semantic
@@ -73,14 +75,17 @@ exit criterion, not an aspiration.
 - **Optimize in phase 10.** The web and server would be built on the slow
   representation; rejected.
 - **`HashMap` for token counts.** Nondeterministic iteration; rejected.
-- **`SmallVec` everywhere.** Use it only where the bound is clear; `ArrayVec` and
-  fixed arrays are simpler.
+- **`ArrayVec` for bounded collections.** Implements `Drop`, therefore can never be
+  `Copy`; incompatible with the `Copy` state requirement. Rejected for anything
+  stored in `State`.
+- **`SmallVec` everywhere.** Use it only where the bound is clear; fixed arrays are
+  simpler.
 
 ## Consequences
 
 - Cloning the state is a memcpy; MCTS and simulations are viable.
-- Some rules code is less ergonomic (indices, fixed arrays); acceptable for a small
-  game.
+- Some rules code is less ergonomic (indices, fixed arrays, manual slot management
+  for reservations); acceptable for a small game.
 - The card data is a static table; a test verifies 40/30/20 cards and 10 nobles
   (ADR 0013).
 - The phase 4 benchmark becomes a gate; a missed target is caught before the web and
