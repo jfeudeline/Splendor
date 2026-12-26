@@ -8,6 +8,7 @@ pub mod config;
 pub mod gem;
 pub mod gem_counts;
 pub mod level;
+pub mod market;
 pub mod noble;
 pub mod player;
 pub mod player_count;
