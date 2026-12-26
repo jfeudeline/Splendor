@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::disallowed_types)]
 
+pub mod bank;
 pub mod card;
 pub mod catalog;
 pub mod config;
