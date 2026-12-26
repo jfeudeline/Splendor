@@ -1,7 +1,7 @@
 # Planning d'avancement
 
-Dernière mise à jour : 2026-12-12  
-Dernier commit connu : `3f553fa Add Player with fixed-capacity reservations`
+Dernière mise à jour : 2026-12-26  
+Dernier commit connu : `8d7fdf9 Add Bank with per-player-count setup`
 
 ## Règle de suivi
 
@@ -36,10 +36,11 @@ Déjà fait :
 - [x] `PlayerId` (`game-core`, `TryFrom<u8>`, `from_index` interne)
 - [x] `PlayerSet` (masque `u16`, `iter()` non destructif, 2 octets)
 - [x] `Player` (jetons, bonus, points, achats, réservations en tableau fixe, 20 octets)
+- [x] `Bank` (newtype `TokenCounts`, validation par construction via `PlayerCount`, totaux 40/30/25)
 
 Reste en phase 1 :
 
-- [ ] `Bank`, `Market`, `Decks`
+- [ ] `Market`, `Decks`
 - [ ] `State` (structure agrégée, créée dès la phase 1)
 - [ ] Setup 2–4 joueurs
 - [ ] Tests de setup et de déterminisme
@@ -54,7 +55,7 @@ Reste en phase 1 :
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
 |---|---|---:|---|---:|
-| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | en cours | 5 séances (13 h 20) |
+| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | en cours | 6 séances (14 h 20) |
 | Phase 2 | `Game`/`Decision`, actions légales, `apply`, défausse, nobles, fin de partie, vues | 10–15 | à faire | 0 |
 | Phase 3 | CLI jouable : rendu, saisie, hot-seat, agent aléatoire | 5–7 | à faire | 0 |
 | Phase 4 | Invariants, simulateur, benchmarks | 3–4 | à faire | 0 |
@@ -77,7 +78,7 @@ Reste en phase 1 :
 | 1 | `Config` + `PlayerCount` | 2–4 joueurs, validation, tests | 1 | fait |
 | 2 | `PlayerId` + `PlayerSet` | identifiant borné, masque `u16`, itération non destructive | 1–2 | fait |
 | 3 | `Player` | jetons, bonus, points, cartes achetées/réservées (`ArrayVec`) | 1–2 | fait |
-| 4 | `Bank`, `Market`, `Decks` | compteurs, marché 4×3, decks 40/30/20 | 1–2 | à faire |
+| 4 | `Bank`, `Market`, `Decks` | compteurs, marché 4×3, decks 40/30/20 | 1–2 | en cours |
 | 5 | `State` | agrégat minimal, `Copy`, budget `size_of` mesuré | 0–1 | à faire |
 | 6 | Setup + tests | mélange déterministe, distribution, nobles, conservation | 2–3 | à faire |
 
@@ -96,6 +97,7 @@ Modèle de ligne :
 | 3 | 2026-11-26 | 21 min | `cee4bda` | `1896c94` | `Config` (nombre de joueurs) + 3 tests | 21 h 38 → 21 h 59, reprise immédiate |
 | 4 | 2026-12-10 | 4 h | `908a8f6` | `befb3c7` | `PlayerId` + `PlayerSet` (26 tests) | 20 h → 00 h (11 déc.) ; détours : skill Zed, itérateur destructif, `PlayerId` rouvert |
 | 5 | 2026-12-12 | 1 h 45 | `b27c92d` | `3f553fa` | `Player` (réservations en tableau fixe) | 23 h 20 → 01 h 05 (13 déc.) ; `ArrayVec` incompatible avec `Copy` (implémente `Drop`) ; détour `Default` sur `CardId` puis annulé |
+| 6 | 2026-12-26 | 1 h | `0272ac9` | `8d7fdf9` | `Bank` (validation par construction via `PlayerCount`) | 55 tests ; totaux 40/30/25 (ADR 0013) ; nom de champ harmonisé `tokens` |
 
 Le suivi commence le 2026-11-19. Les séances antérieures ne sont pas comptées.  
 Les estimations en séances supposent des séances standard de 1,5–2 h.  
@@ -106,6 +108,8 @@ Calibrage après 2 séances : 7 h 14 cumulées. Le pas `PlayerCount` (type, conv
 Séance 4 : 4 h pour `PlayerId` + `PlayerSet`, contre 1–2 séances estimées, soit ~2,3 séances standard. Le dépassement vient de deux erreurs de conception (itérateur qui consomme l'ensemble, champ de `PlayerId` rouvert pour contourner l'encapsulation) et du temps passé hors code sur le skill. Les pas qui ne réutilisent pas un patron connu coûtent environ 2× l'estimation initiale.
 
 Séance 5 : 1 h 45 pour `Player`, dans la fourchette estimée (1–2 séances standard) — premier pas qui tient dans l'estimation, parce qu'il réutilise des patrons connus (`TokenCounts`, `GemCounts`, conventions de tests du crate). L'imprévu (`ArrayVec` incompatible avec `Copy`) a été tranché en discussion avant de gaspiller du code.
+
+Séance 6 : 1 h pour `Bank` — le plus simple des conteneurs, nouveau type autour de `TokenCounts` + validation par construction via `PlayerCount`. Coûte moins d'une séance standard, cohérent avec le patron « type mince réutilisant un type connu ».
 
 ## Projection après quelques séances
 
