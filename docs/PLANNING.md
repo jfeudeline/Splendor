@@ -18,7 +18,7 @@ Dernier commit connu : `0cab6b0 Add Market with level and slot access`
 ## État actuel
 
 - Phase 0 : terminée.
-- Phase 1 : en cours, environ 85 %.
+- Phase 1 : en cours, environ 95 %.
 - Phase 2 : pas commencée.
 
 Déjà fait :
@@ -38,10 +38,10 @@ Déjà fait :
 - [x] `Player` (jetons, bonus, points, achats, réservations en tableau fixe, 20 octets)
 - [x] `Bank` (newtype `TokenCounts`, validation par construction via `PlayerCount`, totaux 40/30/25)
 - [x] `Market` (`[[Option<CardId>; 4]; 3]`, accès par niveau et par emplacement, 24 octets)
-- [x] `Decks` (`[Deck; 3]` indexé par `Level`, curseur `top` croissant + `size`, `draw`/`peek`/`is_empty`) — à committer
+- [x] `Decks` (`[Deck; 3]` indexé par `Level`, curseur `top` croissant + `size`, `draw`/`peek`/`is_empty`)
+- [x] `State` (agrégat `Copy`, `players` `[Player; 4]`, `bank`, `market`, `decks`, `nobles` `[Option<NobleId>; 5]`, 247 octets)
 
 Reste en phase 1 :
-- [ ] `State` (structure agrégée, créée dès la phase 1)
 - [ ] Setup 2–4 joueurs
 - [ ] Tests de setup et de déterminisme
 
@@ -55,7 +55,7 @@ Reste en phase 1 :
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
 |---|---|---:|---|---:|
-| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | en cours | 9 séances (18 h 20) |
+| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | en cours | 10 séances (20 h 50) |
 | Phase 2 | `Game`/`Decision`, actions légales, `apply`, défausse, nobles, fin de partie, vues | 10–15 | à faire | 0 |
 | Phase 3 | CLI jouable : rendu, saisie, hot-seat, agent aléatoire | 5–7 | à faire | 0 |
 | Phase 4 | Invariants, simulateur, benchmarks | 3–4 | à faire | 0 |
@@ -79,7 +79,7 @@ Reste en phase 1 :
 | 2 | `PlayerId` + `PlayerSet` | identifiant borné, masque `u16`, itération non destructive | 1–2 | fait |
 | 3 | `Player` | jetons, bonus, points, cartes achetées/réservées (`ArrayVec`) | 1–2 | fait |
 | 4 | `Bank`, `Market`, `Decks` | compteurs, marché 4×3, decks 40/30/20 | 1–2 | fait (à committer) |
-| 5 | `State` | agrégat minimal, `Copy`, budget `size_of` mesuré | 0–1 | à faire |
+| 5 | `State` | agrégat minimal, `Copy`, budget `size_of` mesuré | 0–1 | fait |
 | 6 | Setup + tests | mélange déterministe, distribution, nobles, conservation | 2–3 | à faire |
 
 ## Journal des séances
@@ -99,7 +99,8 @@ Modèle de ligne :
 | 5 | 2026-12-12 | 1 h 45 | `b27c92d` | `3f553fa` | `Player` (réservations en tableau fixe) | 23 h 20 → 01 h 05 (13 déc.) ; `ArrayVec` incompatible avec `Copy` (implémente `Drop`) ; détour `Default` sur `CardId` puis annulé |
 | 6 | 2026-12-26 | 1 h | `0272ac9` | `8d7fdf9` | `Bank` (validation par construction via `PlayerCount`) | 55 tests ; totaux 40/30/25 (ADR 0013) ; nom de champ harmonisé `tokens` |
 | 7 | 2026-12-26 | 1 h | `f619bc9` | `0cab6b0` | `Market` (accès par niveau et par emplacement) | 58 tests ; 24 octets ; constantes `SLOTS_PER_LEVEL`/`NUMBER_OF_LEVELS` |
-| 8 | 2026-12-26 | 3 h | `44b80fe` | à committer | `Decks` (curseur, `Decks::new`, tests) | 3 h ≈ 2 séances standard ; 61 tests ; `size` stocké dans `Deck` ; `Vec` transitoire au setup ; `&[CardId]` plutôt que `&Vec` ; `map` produit un itérateur pas un tableau fixe |
+| 8 | 2026-12-26 | 3 h | `44b80fe` | `1f61b62` | `Decks` (curseur, `Decks::new`, tests) | 3 h ≈ 2 séances standard ; 61 tests ; `size` stocké dans `Deck` ; `Vec` transitoire au setup ; `&[CardId]` plutôt que `&Vec` ; `map` produit un itérateur pas un tableau fixe |
+| 9 | 2026-12-26 | 2 h 30 | `92c2579` | à committer | `State` (agrégat `Copy`) | 2 h 30 ≈ 1,5 séance standard ; 65 tests ; `size_of` 247 octets (cible 512) ; `nobles` en `[Option<NobleId>; 5]` + `Config::noble_count()` ; type `Nobles` finalement supprimé ; pièges : variable shadowing, `collect` → tableau fixe, double `Some` |
 
 Le suivi commence le 2026-11-19. Les séances antérieures ne sont pas comptées.  
 Les estimations en séances supposent des séances standard de 1,5–2 h.  
@@ -116,6 +117,8 @@ Séance 6 : 1 h pour `Bank` — le plus simple des conteneurs, nouveau type auto
 Séance 7 : 1 h pour `Market` — type `[[Option<CardId>; 4]; 3]` imposé par l'ADR 0012, lecture seule en phase 1. Points de design : pas de surcharge de méthodes en Rust (deux noms distincts `get_level`/`get_at`), bornes de `slot` gérées par retour `Option`, dimensions nommées par constantes. Patron « conteneur de lecture ».
 
 Séance 8 (decks, 2 séances) : `Decks` est le plus délicat des conteneurs, pas prévu par un patron existant. Coût environ 2× l'estimation, conforme au constat des séances 4/5 (« les pas qui ne réutilisent pas un patron connu coûtent ~2× »). Points de design : curseur `top` croissant vs compteur décroissant (choix `top`, cohérent avec `Player.n_reserved`), `size` stocké dans `Deck`, `Vec` transitoire au setup (autorisé, ADR 0012 ne vise que l'état), `&[CardId]` vs `&Vec`, et l'erreur `map` produit un itérateur pas un tableau fixe.
+
+Séance 9 : 2 h 30 pour `State` — l'agrégat, estimé 0–1 séance mais gonflé par les allers-retours de design. Le type `Nobles` a été créé puis supprimé (décision : `[Option<NobleId>; 5]` en ligne, cohérent avec `players`, source de vérité du nombre dans `Config::noble_count()`). Pièges pédagogiques rencontrés : variable shadowing (E0506), `collect` ne produit pas un tableau fixe (énumérer explicitement), double `Some` dans les assertions. `size_of` mesuré à 247 octets, bien sous la cible 512. Question de design restée ouverte : qui valide le nombre de nobles par rapport aux joueurs (`State::new` ou le setup) ?
 
 ## Projection après quelques séances
 
