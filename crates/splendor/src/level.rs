@@ -39,6 +39,14 @@ impl Level {
         }
     }
 
+    pub const fn deck_size(self) -> u8 {
+        match self {
+            Level::One => 40,
+            Level::Two => 30,
+            Level::Three => 20,
+        }
+    }
+
     /// Returns the level at a 0-based array position.
     pub fn from_index(index: usize) -> Option<Level> {
         Level::ALL.get(index).copied()

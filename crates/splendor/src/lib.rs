@@ -5,6 +5,7 @@ pub mod bank;
 pub mod card;
 pub mod catalog;
 pub mod config;
+pub mod decks;
 pub mod gem;
 pub mod gem_counts;
 pub mod level;
