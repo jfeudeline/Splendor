@@ -21,6 +21,10 @@ impl Market {
         }
         None
     }
+
+    pub fn set_at(&mut self, level: Level, slot: usize, card: Option<CardId>) {
+        self.0[level.index()][slot] = card;
+    }
 }
 
 #[cfg(test)]

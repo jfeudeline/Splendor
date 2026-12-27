@@ -1,6 +1,6 @@
 use crate::{
     bank::Bank, card::CardId, config::Config, decks::Decks, market::Market, noble::NobleId,
-    player::Player, player_count::PlayerCount,
+    player::Player,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14,16 +14,12 @@ pub struct State {
 }
 
 impl State {
-    pub fn new(player_count: PlayerCount, decks: [&[CardId]; 3], nobles: &[NobleId]) -> State {
-        let config = Config {
-            players: player_count,
-        };
-
+    pub fn new(config: Config, decks: [&[CardId]; 3], nobles: &[NobleId], market: Market) -> State {
         State {
             config,
             players: [Player::default(); 4],
             bank: Bank::new(config.players),
-            market: Market::default(),
+            market,
             decks: Decks::new(decks),
             nobles: [
                 nobles.first().copied(),
@@ -33,6 +29,14 @@ impl State {
                 nobles.get(4).copied(),
             ],
         }
+    }
+
+    pub(crate) fn market(&self) -> Market {
+        self.market
+    }
+
+    pub(crate) fn decks(&mut self) -> &mut Decks {
+        &mut self.decks
     }
 }
 
@@ -67,14 +71,21 @@ mod tests {
             NobleId::new(5).unwrap(),
         ];
 
-        State::new(PlayerCount::Four, decks, nobles)
+        State::new(
+            Config {
+                players: crate::player_count::PlayerCount::Four,
+            },
+            decks,
+            nobles,
+            Market::default(),
+        )
     }
 
     #[test]
     fn new_state_is_ok() {
         let state = sample_state();
 
-        assert_eq!(state.config.players, PlayerCount::Four);
+        assert_eq!(state.config.players, crate::player_count::PlayerCount::Four);
 
         // Les joueurs sont tous à zéro (Player::default).
         for player in &state.players {
@@ -121,7 +132,14 @@ mod tests {
             NobleId::new(2).unwrap(),
         ];
 
-        let state = State::new(PlayerCount::Four, decks, nobles);
+        let state = State::new(
+            Config {
+                players: crate::player_count::PlayerCount::Four,
+            },
+            decks,
+            nobles,
+            Market::default(),
+        );
 
         assert_eq!(state.nobles[0], NobleId::new(0));
         assert_eq!(state.nobles[2], NobleId::new(2));
