@@ -5,6 +5,16 @@ pub struct Config {
     pub players: PlayerCount,
 }
 
+impl Config {
+    pub fn noble_count(&self) -> u8 {
+        match self.players {
+            PlayerCount::Two => 3,
+            PlayerCount::Three => 4,
+            PlayerCount::Four => 5,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

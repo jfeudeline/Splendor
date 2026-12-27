@@ -13,5 +13,6 @@ pub mod market;
 pub mod noble;
 pub mod player;
 pub mod player_count;
+pub mod state;
 pub mod token;
 pub mod token_counts;

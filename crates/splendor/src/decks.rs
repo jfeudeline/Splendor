@@ -3,6 +3,7 @@ use crate::level::Level;
 
 const NUMBER_OF_LEVELS: usize = Level::ALL.len();
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Deck {
     cards: [CardId; 40],
     top: u8,
@@ -47,6 +48,7 @@ impl Deck {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Decks([Deck; NUMBER_OF_LEVELS]);
 
 impl Decks {
@@ -124,5 +126,10 @@ mod tests {
             Decks::new([deck1, deck2, deck3]).draw(Level::Three),
             CardId::new(4)
         );
+    }
+
+    #[test]
+    fn size_of_deck_is_126() {
+        assert_eq!(std::mem::size_of::<Decks>(), 126);
     }
 }

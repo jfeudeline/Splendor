@@ -8,6 +8,7 @@ pub struct Noble {
 }
 
 pub const NOBLE_COUNT: usize = 10;
+pub const NOBLE_MAX: usize = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct NobleId(u8);
