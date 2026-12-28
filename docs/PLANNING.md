@@ -59,6 +59,13 @@ Revue du 2026-12-28, avant d'attaquer la phase 2 :
 - [ ] **Nommage** : dans `setup()`, `let nobles = &nobles(seed, config)` masque la fonction `nobles` (shadowing) — renommer la variable.
 - [ ] **Test de conservation** : dans `setup_preserves_all_cards_per_level`, `let mut state = state;` modifie l'état helper pour vider les decks — utiliser une copie dédiée, plus claire.
 
+### Évolutions d'apprentissage (comblement de trous)
+
+Décidé le 2026-12-28, à intégrer au projet quand les phases le réclament :
+
+- [ ] **`Deck` implémente `Iterator`** (au lieu de `draw`/`peek`) : apprendre à *écrire* un trait d'itérateur (pas juste l'utiliser), dans un type déjà connu. Améliore l'API de `Decks`. À faire pendant la phase 2, quand on manipule le deck (défausse, pioche).
+- [ ] **`thiserror` pour les erreurs** (phase 2) : utiliser `thiserror` (standard idiomatique) pour définir les types d'erreur de `Game`/`apply`/`legal_actions`, au lieu de les écrire à la main. Apprend les chaînes d'erreur et le contexte proprement. **Nécessite l'ajout de la dépendance `thiserror`** — à valider explicitement quand on l'ajoutera.
+
 ## Apprentissage Rust en parallèle (hors séances du projet)
 
 Décidé le 2026-12-28. Objectif : combler les notions que Splendor n'enseigne pas (async, réseau, `Arc`, concurrence, erreurs réseau) en les pratiquant **dans** le projet, via un serveur pédagogique. Deux serveurs distincts, à deux époques :
