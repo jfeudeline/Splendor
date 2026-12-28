@@ -126,6 +126,7 @@ name = "splendor"
 version = "0.1.0"
 dependencies = [
  "game-core",
+ "rand_chacha",
  "ron",
  "serde",
 ]

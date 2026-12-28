@@ -9,3 +9,4 @@ rust-version.workspace = true
 game-core = { path = "../game-core" }
 serde = { version = "1", features = ["derive"] }
 ron = "0.12"
+rand_chacha = { version = "0.10", default-features = false }
