@@ -1,7 +1,7 @@
 # Planning d'avancement
 
 Dernière mise à jour : 2026-12-28  
-Dernier commit connu : `0ab8f76 Add deterministic setup and state accessors`
+Dernier commit connu : `d48c862 Read catalog in setup and use a single sequential RNG`
 
 ## Règle de suivi
 
@@ -53,11 +53,11 @@ Déjà fait :
 
 Revue du 2026-12-28, avant d'attaquer la phase 2 :
 
-- [ ] **Le setup doit lire le catalogue** (`catalog()`), pas reconstruire les cartes/nobles avec des plages en dur (`0..40`, `40..70`, `70..90`, `0..10`). Le catalogue est la source de vérité (ADR 0013) ; le setup doit le filtrer par `Level`. C'est le point le plus important.
-- [ ] **Éliminer la duplication** des trois blocs quasi identiques dans `setup::decks` (même `map`/`collect`, seules les bornes changent) — en filtrant le catalogue par niveau.
-- [ ] **Clarifier l'intention RNG** : `decks()` et `nobles()` réinitialisent chacun `rng_from_seed(seed)` avec le même seed. Décider si nobles et decks sont mélangés indépendamment du même seed, ou séquentiellement avec un seul RNG — et le documenter (affecte la reproductibilité exacte).
-- [ ] **Nommage** : dans `setup()`, `let nobles = &nobles(seed, config)` masque la fonction `nobles` (shadowing) — renommer la variable.
-- [ ] **Test de conservation** : dans `setup_preserves_all_cards_per_level`, `let mut state = state;` modifie l'état helper pour vider les decks — utiliser une copie dédiée, plus claire.
+- [x] **Le setup doit lire le catalogue** (`catalog()`), pas reconstruire les cartes/nobles avec des plages en dur (`0..40`, `40..70`, `70..90`, `0..10`). Le catalogue est la source de vérité (ADR 0013) ; le setup doit le filtrer par `Level`. C'est le point le plus important.
+- [x] **Éliminer la duplication** des trois blocs quasi identiques dans `setup::decks` (même `map`/`collect`, seules les bornes changent) — en filtrant le catalogue par niveau.
+- [x] **Clarifier l'intention RNG** : `decks()` et `nobles()` réinitialisent chacun `rng_from_seed(seed)` avec le même seed. Décider si nobles et decks sont mélangés indépendamment du même seed, ou séquentiellement avec un seul RNG — et le documenter (affecte la reproductibilité exacte).
+- [x] **Nommage** : dans `setup()`, `let nobles = &nobles(seed, config)` masque la fonction `nobles` (shadowing) — renommer la variable.
+- [x] **Test de conservation** : dans `setup_preserves_all_cards_per_level`, `let mut state = state;` modifie l'état helper pour vider les decks — utiliser une copie dédiée, plus claire.
 
 ### Évolutions d'apprentissage (comblement de trous)
 
@@ -81,7 +81,7 @@ Le choix de l'IA à distance est **pédagogique, pas produit** : distancer l'IA 
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
 |---|---|---:|---|---:|
-| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | **terminée** | 11 séances (22 h 50) |
+| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | **terminée** | 12 séances (23 h 50) |
 | Phase 2 | `Game`/`Decision`, actions légales, `apply`, défausse, nobles, fin de partie, vues | 10–15 | à faire | 0 |
 | Phase 3 | CLI jouable : rendu, saisie, hot-seat, agent aléatoire | 5–7 | à faire | 0 |
 | Phase 4 | Invariants, simulateur, benchmarks | 3–4 | à faire | 0 |
@@ -128,6 +128,7 @@ Modèle de ligne :
 | 8 | 2026-12-26 | 3 h | `44b80fe` | `1f61b62` | `Decks` (curseur, `Decks::new`, tests) | 3 h ≈ 2 séances standard ; 61 tests ; `size` stocké dans `Deck` ; `Vec` transitoire au setup ; `&[CardId]` plutôt que `&Vec` ; `map` produit un itérateur pas un tableau fixe |
 | 9 | 2026-12-26 | 2 h 30 | `92c2579` | `fb94c95` | `State` (agrégat `Copy`) | 2 h 30 ≈ 1,5 séance standard ; 65 tests ; `size_of` 247 octets (cible 512) ; `nobles` en `[Option<NobleId>; 5]` + `Config::noble_count()` ; type `Nobles` finalement supprimé ; pièges : variable shadowing, `collect` → tableau fixe, double `Some` |
 | 10 | 2026-12-28 | 2 h | `b038825` | `0ab8f76` | Setup (mélange, distribution du marché, nobles, conservation) | 70 tests ; test d'intégrité par niveau (marché + deck = toutes les cartes) ; `Market::set_at` ajouté ; accesseurs `pub(crate)` sur `State` (ADR 0006) ; pas de garde de conservation (cohérent avec `Decks::new`) |
+| 11 | 2026-12-28 | 1 h | `905ce6d` | `d48c862` | Améliorations setup (catalogue, RNG séquentiel) | 70 tests ; `cards_of_level` lit `catalog()` ; `nobles` lit `catalog().nobles` ; RNG unique passé en `&mut ChaCha8Rng` (séquentiel) ; `rand_chacha` ajouté en dépendance directe ; piège : `mut x: &T` vs `x: &mut T` |
 
 Le suivi commence le 2026-11-19. Les séances antérieures ne sont pas comptées.  
 Les estimations en séances supposent des séances standard de 1,5–2 h.  
@@ -148,6 +149,8 @@ Séance 8 (decks, 2 séances) : `Decks` est le plus délicat des conteneurs, pas
 Séance 9 : 2 h 30 pour `State` — l'agrégat, estimé 0–1 séance mais gonflé par les allers-retours de design. Le type `Nobles` a été créé puis supprimé (décision : `[Option<NobleId>; 5]` en ligne, cohérent avec `players`, source de vérité du nombre dans `Config::noble_count()`). Pièges pédagogiques rencontrés : variable shadowing (E0506), `collect` ne produit pas un tableau fixe (énumérer explicitement), double `Some` dans les assertions. `size_of` mesuré à 247 octets, bien sous la cible 512. Question de design restée ouverte : qui valide le nombre de nobles par rapport aux joueurs (`State::new` ou le setup) ?
 
 Séance 10 : 2 h pour terminer le setup — production des 3 decks mélangés, distribution du marché (`Market::set_at` ajouté), sélection des nobles, `State::new` enrichi. Décisions : pas de garde de conservation dans `State::new` (cohérent avec `Decks::new` : le setup est responsable des règles), accesseurs d'état en `pub(crate)` pour respecter l'ADR 0006 (les crates externes ne voient que des vues, jamais l'état complet). Pièges : retourner une référence vers une variable locale, `collect` → `Vec` pas tableau, `vec![0..40]` vs `(0..40)`, `sort_by_key` sur une référence. Phase 1 terminée.
+
+Séance 11 : 1 h pour les 5 améliorations du setup issues de la revue. Le setup lit désormais le catalogue (cartes + nobles) au lieu de plages en dur ; helper `cards_of_level` ; RNG séquentiel unique passé en `&mut ChaCha8Rng` entre `decks` et `nobles` (décision : un seul flux, reproductible) ; `rand_chacha` ajouté en dépendance directe. Piège Rust : `mut x: &T` (liaison mutable) vs `x: &mut T` (référence mutable) — le `mut` doit être dans le type pour modifier le pointé ; reborrow automatique quand on passe un `&mut` déjà emprunté.
 
 ## Projection après quelques séances
 
