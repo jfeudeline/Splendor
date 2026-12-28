@@ -59,6 +59,17 @@ Revue du 2026-12-28, avant d'attaquer la phase 2 :
 - [ ] **Nommage** : dans `setup()`, `let nobles = &nobles(seed, config)` masque la fonction `nobles` (shadowing) — renommer la variable.
 - [ ] **Test de conservation** : dans `setup_preserves_all_cards_per_level`, `let mut state = state;` modifie l'état helper pour vider les decks — utiliser une copie dédiée, plus claire.
 
+## Apprentissage Rust en parallèle (hors séances du projet)
+
+Décidé le 2026-12-28. Objectif : combler les notions que Splendor n'enseigne pas (async, réseau, `Arc`, concurrence, erreurs réseau) en les pratiquant **dans** le projet, via un serveur pédagogique. Deux serveurs distincts, à deux époques :
+
+1. **Mini-serveur IA pédagogique** (après la phase 3) : serveur HTTP écrit **à la main**, comme le chapitre 20 du Rust Book, reposant sur `tokio` (runtime async, inévitable) + `serde`, **sans** framework type axum. Il héberge l'IA à distance : le client CLI local envoie un `Decision` (view + actions légales), le serveur (qui embarque le crate `splendor`) simule et renvoie l'action. Permet d'apprendre : `tokio`/async, gestion des connexions et du parsing HTTP à la main, `serde`, erreurs réseau, état partagé (`Arc`) minimal. **Véhicule d'apprentissage, jetable** — il ne fait pas avancer le produit (le CLI local suffit) et sera remplacé par le serveur de la phase 9.
+2. **Serveur définitif** (phase 9) : `axum` + WebSocket + `sqlx`, multijoueur en ligne, reconnection. Utilise des bibliothèques spécialisées qui délèguent le routing, les connexions et le SQL.
+
+Note d'architecture : pour qu'une IA « joue » à distance, le moteur doit être présent là où l'IA tourne (l'agent simule des états en interne). Donc le serveur embarque le crate `splendor` en dépendance ; seule la **localisation de l'état réel de la partie** (côté client CLI) diffère. Cohérent avec les `PlayerView` (ADR 0006) et la déterminisation (ADR 0009).
+
+Le choix de l'IA à distance est **pédagogique, pas produit** : distancer l'IA n'apporte rien au produit (le moteur est déjà là des deux côtés), mais force à toucher async/réseau/`Arc` que le moteur local n'utilise jamais.
+
 ## Planning prévisionnel
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
