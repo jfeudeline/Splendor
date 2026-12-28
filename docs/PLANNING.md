@@ -49,6 +49,16 @@ Déjà fait :
 
 - **Réservations en tableau fixe, pas `ArrayVec`.** `arrayvec::ArrayVec` implémente `Drop`, donc ne peut jamais être `Copy` : incompatible avec la contrainte centrale de l'ADR 0012. Le sketch « `reserved: ArrayVec<ReservedCard, 3>` » est intenable tel quel ; les réservations sont stockées en `[Option<ReservedCard>; 3]` + compteur `u8`, et les decks suivront probablement le pattern « tableau fixe + curseur » déjà prévu par l'ADR. Amend de l'ADR 0012 appliqué le même jour (tableaux fixes uniquement, `ArrayVec` rejeté).
 
+## Améliorations phase 1 (à faire avant la phase 2)
+
+Revue du 2026-12-28, avant d'attaquer la phase 2 :
+
+- [ ] **Le setup doit lire le catalogue** (`catalog()`), pas reconstruire les cartes/nobles avec des plages en dur (`0..40`, `40..70`, `70..90`, `0..10`). Le catalogue est la source de vérité (ADR 0013) ; le setup doit le filtrer par `Level`. C'est le point le plus important.
+- [ ] **Éliminer la duplication** des trois blocs quasi identiques dans `setup::decks` (même `map`/`collect`, seules les bornes changent) — en filtrant le catalogue par niveau.
+- [ ] **Clarifier l'intention RNG** : `decks()` et `nobles()` réinitialisent chacun `rng_from_seed(seed)` avec le même seed. Décider si nobles et decks sont mélangés indépendamment du même seed, ou séquentiellement avec un seul RNG — et le documenter (affecte la reproductibilité exacte).
+- [ ] **Nommage** : dans `setup()`, `let nobles = &nobles(seed, config)` masque la fonction `nobles` (shadowing) — renommer la variable.
+- [ ] **Test de conservation** : dans `setup_preserves_all_cards_per_level`, `let mut state = state;` modifie l'état helper pour vider les decks — utiliser une copie dédiée, plus claire.
+
 ## Planning prévisionnel
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
