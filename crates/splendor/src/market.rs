@@ -3,6 +3,18 @@ use crate::{card::CardId, level::Level};
 const SLOTS_PER_LEVEL: usize = 4;
 const NUMBER_OF_LEVELS: usize = Level::ALL.len();
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Slot(u8);
+
+impl Slot {
+    pub fn new(slot: u8) -> Option<Slot> {
+        if (slot as usize) < SLOTS_PER_LEVEL {
+            return Some(Slot(slot));
+        }
+        None
+    }
+}
+
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct Market([[Option<CardId>; SLOTS_PER_LEVEL]; NUMBER_OF_LEVELS]);
 
@@ -15,15 +27,12 @@ impl Market {
         }
     }
 
-    pub fn get_at(&self, level: Level, slot: usize) -> Option<CardId> {
-        if slot < SLOTS_PER_LEVEL {
-            return self.0[level.index()][slot];
-        }
-        None
+    pub fn get_at(&self, level: Level, slot: Slot) -> Option<CardId> {
+        self.0[level.index()][slot.0 as usize]
     }
 
-    pub fn set_at(&mut self, level: Level, slot: usize, card: Option<CardId>) {
-        self.0[level.index()][slot] = card;
+    pub fn set_at(&mut self, level: Level, slot: Slot, card: Option<CardId>) {
+        self.0[level.index()][slot.0 as usize] = card;
     }
 }
 
@@ -59,9 +68,9 @@ mod tests {
     #[test]
     fn get_at_gives_the_right_card() {
         let market = sample_market();
-        assert_eq!(market.get_at(Level::One, 0), None);
-        assert_eq!(market.get_at(Level::Two, 1), CardId::from_index(4));
-        assert_eq!(market.get_at(Level::Three, 2), CardId::from_index(9));
+        assert_eq!(market.get_at(Level::One, Slot(0)), None);
+        assert_eq!(market.get_at(Level::Two, Slot(1)), CardId::from_index(4));
+        assert_eq!(market.get_at(Level::Three, Slot(2)), CardId::from_index(9));
     }
 
     #[test]
@@ -85,6 +94,19 @@ mod tests {
                 CardId::from_index(10),
             ]
         );
+    }
+
+    #[test]
+    fn slot_new_accepts_valid_slots() {
+        for slot in 0..SLOTS_PER_LEVEL as u8 {
+            assert_eq!(Slot::new(slot), Some(Slot(slot)));
+        }
+    }
+
+    #[test]
+    fn slot_new_rejects_out_of_range() {
+        assert_eq!(Slot::new(SLOTS_PER_LEVEL as u8), None);
+        assert_eq!(Slot::new(u8::MAX), None);
     }
 
     #[test]

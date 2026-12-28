@@ -2,8 +2,8 @@ use game_core::rng::{rng_from_seed, shuffle};
 use rand_chacha::ChaCha8Rng;
 
 use crate::{
-    card::CardId, catalog::catalog, config::Config, level::Level, market::Market, noble::NobleId,
-    state::State,
+    card::CardId, catalog::catalog, config::Config, level::Level, market::Market, market::Slot,
+    noble::NobleId, state::State,
 };
 
 fn cards_of_level(level: Level) -> Vec<CardId> {
@@ -47,7 +47,7 @@ pub fn setup(seed: u64, config: Config) -> State {
     for level in Level::ALL {
         for slot in 0..4 {
             let card = decks[level.index()].pop();
-            market.set_at(level, slot, card);
+            market.set_at(level, Slot::new(slot).expect("Slot invalide"), card);
         }
     }
 
@@ -62,6 +62,7 @@ pub fn setup(seed: u64, config: Config) -> State {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::market::Slot;
 
     #[test]
     fn same_seed_gives_same_decks() {
@@ -130,8 +131,11 @@ mod tests {
             let mut collected = Vec::new();
 
             // Les 4 cartes visibles du marché.
-            for slot in 0..4 {
-                let card = state.market().get_at(level, slot).unwrap();
+            for s in 0..4 {
+                let card = state
+                    .market()
+                    .get_at(level, Slot::new(s).expect("Slot invalide"))
+                    .unwrap();
                 collected.push(card.get());
             }
 

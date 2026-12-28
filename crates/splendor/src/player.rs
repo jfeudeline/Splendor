@@ -14,12 +14,12 @@ impl ReservedCard {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Player {
-    pub tokens: TokenCounts,
-    pub bonuses: GemCounts,
-    pub points: u8,
-    pub cards_bought: u8,
-    pub reserved: [Option<ReservedCard>; 3],
-    pub n_reserved: u8,
+    tokens: TokenCounts,
+    bonuses: GemCounts,
+    points: u8,
+    cards_bought: u8,
+    reserved: [Option<ReservedCard>; 3],
+    n_reserved: u8,
 }
 
 impl Player {
@@ -32,6 +32,18 @@ impl Player {
             }
         }
         None
+    }
+
+    pub(crate) fn cards_bought(self) -> u8 {
+        self.cards_bought
+    }
+
+    pub(crate) fn points(self) -> u8 {
+        self.points
+    }
+
+    pub(crate) fn tokens(self) -> TokenCounts {
+        self.tokens
     }
 }
 
@@ -48,10 +60,10 @@ mod tests {
             assert_eq!(player.bonuses.get(gem), 0);
         }
         for token in Token::ALL {
-            assert_eq!(player.tokens.get(token), 0);
+            assert_eq!(player.tokens().get(token), 0);
         }
-        assert_eq!(player.points, 0u8);
-        assert_eq!(player.cards_bought, 0u8);
+        assert_eq!(player.points(), 0u8);
+        assert_eq!(player.cards_bought(), 0u8);
         assert_eq!(player.reserved, [None; 3]);
         assert_eq!(player.n_reserved, 0);
     }

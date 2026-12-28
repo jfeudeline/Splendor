@@ -1,5 +1,5 @@
+use crate::config::Config;
 use crate::gem::Gem;
-use crate::player_count::PlayerCount;
 use crate::token::Token;
 use crate::token_counts::TokenCounts;
 
@@ -9,12 +9,8 @@ pub struct Bank {
 }
 
 impl Bank {
-    pub fn new(player_count: PlayerCount) -> Bank {
-        let n_gems = match player_count {
-            PlayerCount::Two => 4u8,
-            PlayerCount::Three => 5u8,
-            PlayerCount::Four => 7u8,
-        };
+    pub fn new(config: Config) -> Bank {
+        let n_gems = config.gem_count();
         let mut tokens: TokenCounts = Default::default();
         for gem in Gem::ALL {
             tokens.set(Token::Gem(gem), n_gems);
@@ -32,6 +28,7 @@ impl Bank {
 mod tests {
 
     use super::*;
+    use crate::player_count::PlayerCount;
 
     #[test]
     fn get_gives_number_of_tokens() {
@@ -45,7 +42,9 @@ mod tests {
     #[test]
     fn right_total_of_tokens() {
         for player_count in [PlayerCount::Two, PlayerCount::Three, PlayerCount::Four] {
-            let bank = Bank::new(player_count);
+            let bank = Bank::new(Config {
+                players: player_count,
+            });
             match player_count {
                 PlayerCount::Two => assert_eq!(bank.tokens.total(), 25),
                 PlayerCount::Three => assert_eq!(bank.tokens.total(), 30),

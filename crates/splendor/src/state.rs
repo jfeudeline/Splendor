@@ -18,7 +18,7 @@ impl State {
         State {
             config,
             players: [Player::default(); 4],
-            bank: Bank::new(config.players),
+            bank: Bank::new(config),
             market,
             decks: Decks::new(decks),
             nobles: [
@@ -31,8 +31,8 @@ impl State {
         }
     }
 
-    pub(crate) fn market(&self) -> Market {
-        self.market
+    pub(crate) fn market(&mut self) -> &mut Market {
+        &mut self.market
     }
 
     pub(crate) fn decks(&mut self) -> &mut Decks {
@@ -44,6 +44,7 @@ impl State {
 mod tests {
     use crate::gem::Gem;
     use crate::level::Level;
+    use crate::market::Slot;
     use crate::token::Token;
 
     use super::*;
@@ -89,9 +90,9 @@ mod tests {
 
         // Les joueurs sont tous à zéro (Player::default).
         for player in &state.players {
-            assert_eq!(player.points, 0);
-            assert_eq!(player.cards_bought, 0);
-            assert_eq!(player.tokens.total(), 0);
+            assert_eq!(player.points(), 0);
+            assert_eq!(player.cards_bought(), 0);
+            assert_eq!(player.tokens().total(), 0);
         }
 
         // La banque : 7 jetons par couleur + 5 or pour 4 joueurs.
@@ -103,7 +104,12 @@ mod tests {
         // Le marché est vide par défaut.
         for level in Level::ALL {
             for slot in 0..4 {
-                assert_eq!(state.market.get_at(level, slot), None);
+                assert_eq!(
+                    state
+                        .market
+                        .get_at(level, Slot::new(slot).expect("Slot invalide")),
+                    None
+                );
             }
         }
 

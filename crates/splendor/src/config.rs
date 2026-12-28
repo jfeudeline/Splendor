@@ -13,6 +13,14 @@ impl Config {
             PlayerCount::Four => 5,
         }
     }
+
+    pub fn gem_count(&self) -> u8 {
+        match self.players {
+            PlayerCount::Two => 4,
+            PlayerCount::Three => 5,
+            PlayerCount::Four => 7,
+        }
+    }
 }
 
 #[cfg(test)]
