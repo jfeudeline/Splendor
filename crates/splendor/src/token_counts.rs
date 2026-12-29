@@ -17,11 +17,7 @@ impl TokenCounts {
     }
 
     pub fn total(&self) -> u16 {
-        let mut total: u16 = 0;
-        for count in self.0 {
-            total += u16::from(count);
-        }
-        total
+        self.0.iter().map(|i| u16::from(*i)).sum()
     }
 }
 

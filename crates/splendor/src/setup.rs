@@ -36,7 +36,8 @@ fn nobles(rng: &mut ChaCha8Rng, config: Config) -> Vec<NobleId> {
         .collect();
 
     shuffle(rng, &mut res);
-    res[0..config.noble_count() as usize].to_vec()
+    res.truncate(config.noble_count() as usize);
+    res
 }
 
 pub fn setup(seed: u64, config: Config) -> State {

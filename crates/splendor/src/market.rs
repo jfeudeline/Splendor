@@ -20,11 +20,7 @@ pub struct Market([[Option<CardId>; SLOTS_PER_LEVEL]; NUMBER_OF_LEVELS]);
 
 impl Market {
     pub fn get_level(&self, level: Level) -> [Option<CardId>; SLOTS_PER_LEVEL] {
-        match level {
-            Level::One => self.0[0],
-            Level::Two => self.0[1],
-            Level::Three => self.0[2],
-        }
+        self.0[level.index()]
     }
 
     pub fn get_at(&self, level: Level, slot: Slot) -> Option<CardId> {

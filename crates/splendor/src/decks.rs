@@ -2,20 +2,22 @@ use crate::card::CardId;
 use crate::level::Level;
 
 const NUMBER_OF_LEVELS: usize = Level::ALL.len();
+const MAX_SIZE_OF_DECK: usize = 40;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Deck {
-    cards: [CardId; 40],
+    cards: [CardId; MAX_SIZE_OF_DECK],
     top: u8,
     size: u8,
 }
 
 impl Deck {
     fn new(cards: &[CardId]) -> Deck {
-        if cards.len() > 40 {
+        if cards.len() > MAX_SIZE_OF_DECK {
             panic!("taille de deck non valide");
         }
-        let mut deck: [CardId; 40] = [CardId::new(0).unwrap(); 40];
+        // Valeurs de remplissage jamais lues grâce à size
+        let mut deck: [CardId; MAX_SIZE_OF_DECK] = [CardId::new(0).unwrap(); MAX_SIZE_OF_DECK];
         for (i, card_id) in cards.iter().enumerate() {
             deck[i] = *card_id;
         }

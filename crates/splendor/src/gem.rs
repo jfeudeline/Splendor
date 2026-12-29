@@ -21,13 +21,7 @@ impl Gem {
     ];
 
     pub fn index(self) -> usize {
-        match self {
-            Gem::Diamond => 0,
-            Gem::Sapphire => 1,
-            Gem::Emerald => 2,
-            Gem::Ruby => 3,
-            Gem::Onyx => 4,
-        }
+        self as usize
     }
 
     pub fn from_index(index: usize) -> Option<Gem> {

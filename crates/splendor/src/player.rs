@@ -23,15 +23,15 @@ pub struct Player {
 }
 
 impl Player {
-    pub fn reserve_card(&mut self, card_id: CardId, hidden: bool) -> Option<ReservedCard> {
+    pub fn reserve_card(&mut self, card_id: CardId, hidden: bool) -> bool {
         for i in 0..3 {
             if self.reserved[i].is_none() {
                 self.reserved[i] = Some(ReservedCard::new(card_id, hidden));
                 self.n_reserved += 1;
-                return self.reserved[i];
+                return true;
             }
         }
-        None
+        false
     }
 
     pub(crate) fn cards_bought(self) -> u8 {
@@ -118,7 +118,7 @@ mod tests {
             Some(ReservedCard::new(CardId::new(2).unwrap(), true))
         );
         assert_eq!(player.n_reserved, 3);
-        assert_eq!(player.reserve_card(CardId::new(3).unwrap(), true), None)
+        assert!(!player.reserve_card(CardId::new(3).unwrap(), true))
     }
 
     #[test]

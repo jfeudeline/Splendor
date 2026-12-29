@@ -21,13 +21,7 @@ impl State {
             bank: Bank::new(config),
             market,
             decks: Decks::new(decks),
-            nobles: [
-                nobles.first().copied(),
-                nobles.get(1).copied(),
-                nobles.get(2).copied(),
-                nobles.get(3).copied(),
-                nobles.get(4).copied(),
-            ],
+            nobles: std::array::from_fn(|i| nobles.get(i).copied()),
         }
     }
 

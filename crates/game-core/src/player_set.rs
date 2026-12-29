@@ -4,10 +4,6 @@ use crate::player_id::{MAX_PLAYERS, PlayerId};
 pub struct PlayerSet(u16);
 
 impl PlayerSet {
-    pub fn new() -> PlayerSet {
-        PlayerSet(0u16)
-    }
-
     pub fn insert(&mut self, id: PlayerId) {
         self.0 |= 1u16 << id.index();
     }
@@ -33,14 +29,14 @@ mod tests {
 
     #[test]
     fn insert_a_player_is_ok() {
-        let mut players = PlayerSet::new();
+        let mut players = PlayerSet::default();
         players.insert(PlayerId::from_index(3));
         assert_eq!(players, PlayerSet(1u16 << 3));
     }
 
     #[test]
     fn contains_is_ok() {
-        let mut players = PlayerSet::new();
+        let mut players = PlayerSet::default();
         let player = PlayerId::from_index(3);
         players.insert(player);
         assert!(players.contains(player));
@@ -56,7 +52,7 @@ mod tests {
 
     #[test]
     fn insert_two_players_is_ok() {
-        let mut players = PlayerSet::new();
+        let mut players = PlayerSet::default();
         players.insert(PlayerId::from_index(3));
         players.insert(PlayerId::from_index(7));
         assert_eq!(players, PlayerSet((1u16 << 3) | (1u16 << 7)));
@@ -64,7 +60,7 @@ mod tests {
 
     #[test]
     fn insert_same_player_is_ok() {
-        let mut players = PlayerSet::new();
+        let mut players = PlayerSet::default();
         players.insert(PlayerId::from_index(3));
         players.insert(PlayerId::from_index(3));
         assert_eq!(players, PlayerSet(1u16 << 3));
@@ -72,7 +68,7 @@ mod tests {
 
     #[test]
     fn insert_remove_roundtrips() {
-        let mut players = PlayerSet::new();
+        let mut players = PlayerSet::default();
         players.insert(PlayerId::from_index(3));
         players.remove(PlayerId::from_index(3));
         assert_eq!(players, PlayerSet(0u16));
@@ -80,7 +76,7 @@ mod tests {
 
     #[test]
     fn iterate_on_player_set() {
-        let mut players = PlayerSet::new();
+        let mut players = PlayerSet::default();
         players.insert(PlayerId::from_index(3));
         players.insert(PlayerId::from_index(7));
         let mut iter = players.iter();
@@ -91,14 +87,14 @@ mod tests {
 
     #[test]
     fn iterate_on_empty_set_returns_none() {
-        let players = PlayerSet::new();
+        let players = PlayerSet::default();
         let mut iter = players.iter();
         assert_eq!(iter.next(), None);
     }
 
     #[test]
     fn iterating_keeps_the_set_intact() {
-        let mut players = PlayerSet::new();
+        let mut players = PlayerSet::default();
         let three = PlayerId::from_index(3);
         let seven = PlayerId::from_index(7);
         players.insert(three);
