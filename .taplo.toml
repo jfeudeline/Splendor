@@ -1,0 +1,14 @@
+[formatting]
+array_auto_collapse = false
+indent_string = "    "
+array_trailing_comma = false
+
+[[rule]]
+include = ["**/Cargo.toml"]
+[rule.schema]
+url = "https://www.schemastore.org/cargo.json"
+
+[[rule]]
+include = ["**/rust-toolchain.toml"]
+[rule.schema]
+url = "https://www.schemastore.org/rust-toolchain.json"
