@@ -108,6 +108,28 @@ Le choix de l'IA à distance est **pédagogique, pas produit** : distancer l'IA 
 | 5 | `State` | agrégat minimal, `Copy`, budget `size_of` mesuré | 0–1 | fait |
 | 6 | Setup + tests | mélange déterministe, distribution, nobles, conservation | 2–3 | fait |
 
+## Phase 2 — séquencement proposé
+
+Découpage proposé du 2026-12-28 (≈ 12–15 séances, cohérent avec l'estimation 10–15 du plan). Ordre : types génériques → contrat → règles Splendor → vues → intégration → tests.
+
+| # | Étape | Contenu | Séances | Statut |
+|---:|---|---|---:|---|
+| 1 | Types génériques du contrat (`game-core`) | `DecisionId(u32)`, `Status<Outcome>`, `Outcome` (tableau fixe + serde custom tranche), `Decision<View, Action>`, serde custom `PlayerSet` (liste). Ajout de `serde` à `game-core`. | 1–2 | à faire |
+| 2 | Le trait `Game` | Contrat complet (types associés + bounds), `ApplyError`, `Error` (`thiserror`). | 1 | à faire |
+| 3 | `Action` Splendor + `Phase` | Enum `Action` (prendre 3, prendre 2 identiques, réserver, acheter, passer) ; état interne `Phase { Main, Discard, ChooseNoble }`. | 1 | à faire |
+| 4 | `legal_actions_into` | Actions légales de l'action principale, ordre déterministe, `Pass` si rien d'autre. | 2 | à faire |
+| 5 | `apply` (action principale) | Application atomique : prendre, réserver, acheter, passer. Vérifie joueur attendu / `DecisionId` / légalité avant de muter. | 2 | à faire |
+| 6 | Défausse (décision de suivi) | Si > 10 jetons après l'action, décision séparée de défausse (`Deck: Iterator` à ce moment). | 1 | à faire |
+| 7 | Choix du noble (décision de suivi) | Éligibilité en fin de tour, choix si plusieurs, max 1 par tour. | 1 | à faire |
+| 8 | Fin de partie + `Outcome` | 15 points → manche complétée ; vainqueur, départage (moins de cartes achetées), victoire partagée. | 1 | à faire |
+| 9 | `View` (PlayerView) | Cache le contenu/ordre des decks, les réservations face cachée des autres ; montre le public. | 1 | à faire |
+| 10 | `impl Game for Splendor` | Câbler `new`, `status`, `decision_for`, `legal_actions_into`, `apply`, `view`. | 1 | à faire |
+| 11 | Tests transverses + règles ouvertes | Atomicité, actions légales jamais vides, déterminisme, vues sans fuite ; trancher « tous les joueurs passent en boucle ». | 1–2 | à faire |
+
+Dépendances : étapes 1–2 avant tout le reste ; 3 avant 4–5 ; 6–7 après 5 ; 8 après 5–7 ; 9 peut se faire en parallèle de 4–8 ; 10 après tout le reste ; 11 en dernier.
+
+Points d'attention : étape 4 (`legal_actions_into`) la plus grosse (règles de légalité) ; étape 5 (`apply`) délicate (mutation cohérente de plusieurs champs de `State` + atomicité) ; étape 9 (`View`) a une question ouverte du spike (exposer le multiset des cartes non vues, ou le dériver du catalogue ?).
+
 ## Journal des séances
 
 Modèle de ligne :
