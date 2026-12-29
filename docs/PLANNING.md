@@ -1,7 +1,7 @@
 # Planning d'avancement
 
 Dernière mise à jour : 2026-12-28  
-Dernier commit connu : `d48c862 Read catalog in setup and use a single sequential RNG`
+Dernier commit connu : `fcef0b3 Simplify index mappings, iterators and reserve_card return`
 
 ## Règle de suivi
 
@@ -81,7 +81,7 @@ Le choix de l'IA à distance est **pédagogique, pas produit** : distancer l'IA 
 
 | Phase | Contenu | Séances estimées | Statut | Séances réelles |
 |---|---|---:|---|---:|
-| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | **terminée** | 12 séances (23 h 50) |
+| Fin phase 1 | Config, Player, Bank, Market, Decks, State, setup, tests | 3–5 | **terminée** | 13 séances (26 h 50) |
 | Phase 2 | `Game`/`Decision`, actions légales, `apply`, défausse, nobles, fin de partie, vues | 10–15 | à faire | 0 |
 | Phase 3 | CLI jouable : rendu, saisie, hot-seat, agent aléatoire | 5–7 | à faire | 0 |
 | Phase 4 | Invariants, simulateur, benchmarks | 3–4 | à faire | 0 |
@@ -129,6 +129,7 @@ Modèle de ligne :
 | 9 | 2026-12-26 | 2 h 30 | `92c2579` | `fb94c95` | `State` (agrégat `Copy`) | 2 h 30 ≈ 1,5 séance standard ; 65 tests ; `size_of` 247 octets (cible 512) ; `nobles` en `[Option<NobleId>; 5]` + `Config::noble_count()` ; type `Nobles` finalement supprimé ; pièges : variable shadowing, `collect` → tableau fixe, double `Some` |
 | 10 | 2026-12-28 | 2 h | `b038825` | `0ab8f76` | Setup (mélange, distribution du marché, nobles, conservation) | 70 tests ; test d'intégrité par niveau (marché + deck = toutes les cartes) ; `Market::set_at` ajouté ; accesseurs `pub(crate)` sur `State` (ADR 0006) ; pas de garde de conservation (cohérent avec `Decks::new`) |
 | 11 | 2026-12-28 | 1 h | `905ce6d` | `d48c862` | Améliorations setup (catalogue, RNG séquentiel) | 70 tests ; `cards_of_level` lit `catalog()` ; `nobles` lit `catalog().nobles` ; RNG unique passé en `&mut ChaCha8Rng` (séquentiel) ; `rand_chacha` ajouté en dépendance directe ; piège : `mut x: &T` vs `x: &mut T` |
+| 12 | 2026-12-28 | 3 h | `c2e2e65` | `fcef0b3` | Revue complète du code + améliorations de design et simplifications | 72 tests ; `State::market()` → `&mut Market` ; `Config::gem_count()` ; `Slot` newtype validé (champ privé, `Slot::new -> Option`, derives, 2 tests) ; `Player` encapsulé (champs privés + accesseurs) ; simplifications : `Gem::index` = `self as usize`, `Market::get_level` = `self.0[level.index()]`, `State::new` nobles via `from_fn`, `PlayerSet::new` supprimé, `total()` en itérateur, `reserve_card` → `bool`, `MAX_SIZE_OF_DECK`, `nobles` `truncate` |
 
 Le suivi commence le 2026-11-19. Les séances antérieures ne sont pas comptées.  
 Les estimations en séances supposent des séances standard de 1,5–2 h.  
@@ -151,6 +152,8 @@ Séance 9 : 2 h 30 pour `State` — l'agrégat, estimé 0–1 séance mais gonfl
 Séance 10 : 2 h pour terminer le setup — production des 3 decks mélangés, distribution du marché (`Market::set_at` ajouté), sélection des nobles, `State::new` enrichi. Décisions : pas de garde de conservation dans `State::new` (cohérent avec `Decks::new` : le setup est responsable des règles), accesseurs d'état en `pub(crate)` pour respecter l'ADR 0006 (les crates externes ne voient que des vues, jamais l'état complet). Pièges : retourner une référence vers une variable locale, `collect` → `Vec` pas tableau, `vec![0..40]` vs `(0..40)`, `sort_by_key` sur une référence. Phase 1 terminée.
 
 Séance 11 : 1 h pour les 5 améliorations du setup issues de la revue. Le setup lit désormais le catalogue (cartes + nobles) au lieu de plages en dur ; helper `cards_of_level` ; RNG séquentiel unique passé en `&mut ChaCha8Rng` entre `decks` et `nobles` (décision : un seul flux, reproductible) ; `rand_chacha` ajouté en dépendance directe. Piège Rust : `mut x: &T` (liaison mutable) vs `x: &mut T` (référence mutable) — le `mut` doit être dans le type pour modifier le pointé ; reborrow automatique quand on passe un `&mut` déjà emprunté.
+
+Séance 12 : 3 h pour une revue complète du code de la phase 1 et ses améliorations. Points de design corrigés : `State::market()` retournait une copie (piège de mutation perdue) → `&mut Market` ; règles « par nombre de joueurs » centralisées dans `Config` (`noble_count`, `gem_count`) ; `Market::set_at` ne vérifiait pas les bornes → newtype `Slot` validé ; `Player` exposait ses champs → encapsulé. Simplifications : `Gem::index` = `self as usize`, `Market::get_level` = `self.0[level.index()]`, `State::new` nobles via `array::from_fn`, `PlayerSet::new` supprimé, `total()` en itérateur, `reserve_card` → `bool`, `MAX_SIZE_OF_DECK`, `nobles` `truncate`. Restent non traités (par choix) : placeholders `ai`/`cli` (à nettoyer au démarrage des crates), duplication `TokenCounts`/`GemCounts` (à retarder, phase 7).
 
 ## Projection après quelques séances
 
