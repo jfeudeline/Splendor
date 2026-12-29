@@ -34,14 +34,18 @@ impl Player {
         false
     }
 
+    // Accesseurs utilisés par les tests et prévus pour la phase 2.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn cards_bought(self) -> u8 {
         self.cards_bought
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn points(self) -> u8 {
         self.points
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn tokens(self) -> TokenCounts {
         self.tokens
     }

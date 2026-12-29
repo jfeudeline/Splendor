@@ -25,10 +25,13 @@ impl State {
         }
     }
 
+    // Accesseurs utilisés par les tests et prévus pour la phase 2.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn market(&mut self) -> &mut Market {
         &mut self.market
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn decks(&mut self) -> &mut Decks {
         &mut self.decks
     }
