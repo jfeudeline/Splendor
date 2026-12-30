@@ -9,3 +9,6 @@ rust-version.workspace = true
 rand_chacha = { version = "0.10", default-features = false }
 rand_core = "0.10"
 serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
